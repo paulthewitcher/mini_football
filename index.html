@@ -3,188 +3,198 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Calcetto Pro Manager</title>
+    <title>Calcetto Stats Pro</title>
     <style>
-        :root { --giallo: #ffd700; --blu: #1e90ff; --dark: #333; }
-        body { font-family: -apple-system, sans-serif; background: #f4f4f9; margin: 0; padding: 10px; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .match-title { font-weight: bold; font-size: 1.1rem; color: var(--dark); border: none; background: transparent; width: 60%; }
+        :root { --p: #2563eb; --bg: #f8fafc; --card: #ffffff; --team1: #A6F864; --team2: #1E3E4F; }
+        body { font-family: -apple-system, sans-serif; background: var(--bg); margin: 0; padding: 20px; overflow-x: hidden; }
         
-        /* Tabellone Punteggio */
-        .scoreboard { display: flex; justify-content: center; align-items: center; gap: 20px; background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; }
-        .team-score { font-size: 2.5rem; font-weight: 800; width: 60px; text-align: center; border: 1px solid #ddd; border-radius: 8px; }
-        .separator { font-size: 2rem; color: #ccc; }
+        /* Home */
+        .header-home { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .main-app-title { font-size: 1.5rem; font-weight: 800; border: none; background: transparent; color: #1e293b; width: 100%; outline: none; border-bottom: 2px solid transparent; }
+        .main-app-title:focus { border-bottom: 2px solid var(--p); }
+        
+        .match-card { background: var(--card); padding: 15px; border-radius: 12px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid #e2e8f0; }
+        .match-info { display: flex; flex-direction: column; gap: 4px; flex-grow: 1; }
+        .match-main-line { display: flex; align-items: baseline; gap: 10px; }
+        .match-title-text { font-weight: bold; font-size: 1.1rem; }
+        .match-timestamp { font-size: 0.8rem; color: #64748b; }
+        .match-score-line { font-size: 0.9rem; font-weight: bold; color: #1e293b; }
+        
+        .btn-new { background: var(--p); color: white; border: none; padding: 15px; border-radius: 12px; width: 100%; font-weight: bold; font-size: 1rem; margin-bottom: 20px; }
 
-        /* Squadre */
-        .team-box { background: white; border-radius: 12px; padding: 10px; margin-bottom: 10px; border-left: 8px solid; }
-        .gialli { border-color: var(--giallo); }
-        .blu { border-color: var(--blu); }
-        .team-label { font-weight: bold; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 5px; display: block; }
+        /* MODALE */
+        #modal-game {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg); z-index: 100;
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto; padding-bottom: 40px;
+        }
+        #modal-game.open { transform: translateY(0); }
+        .modal-header { position: sticky; top: 0; background: var(--bg); padding: 15px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; z-index: 101; }
+        .content { padding: 15px; max-width: 500px; margin: 0 auto; }
 
-        .player-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
-        .player-info { flex-grow: 1; font-size: 1rem; }
-        .controls { display: flex; align-items: center; gap: 8px; }
+        /* Scoreboard */
+        .scoreboard { display: flex; justify-content: space-around; align-items: center; background: white; padding: 20px; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .score-val { font-size: 3rem; font-weight: 800; width: 70px; border: none; text-align: center; background: #f1f5f9; border-radius: 10px; }
+        .team-name-input { font-weight: bold; border: none; border-bottom: 2px solid #e2e8f0; text-align: center; font-size: 0.9rem; padding: 5px; width: 110px; background: transparent; }
+
+        /* Team Cards Colorate */
+        .player-list-box { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; border: 2px solid #eee; transition: border-color 0.3s; }
+        .box-team-a { border-color: var(--team1); }
+        .box-team-b { border-color: var(--team2); }
         
-        button { border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer; font-weight: bold; }
-        .btn-plus { background: #e8f5e9; color: #2e7d32; }
-        .btn-minus { background: #ffebee; color: #c62828; }
-        .btn-add { background: #eee; width: 100%; margin-top: 10px; color: #666; }
+        .label-team { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; margin-bottom: 10px; }
+        .label-a { background: var(--team1); color: #000; }
+        .label-b { background: var(--team2); color: #fff; }
+
+        .player-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+        .btn-inc { width: 36px; height: 36px; border-radius: 50%; border: none; background: #f1f5f9; font-size: 1.2rem; font-weight: bold; }
+        .btn-plus { background: #dcfce7; color: #166534; }
         
-        /* Menu e Liste */
-        .admin-panel { margin-top: 20px; display: flex; gap: 5px; }
-        .btn-action { background: var(--dark); color: white; flex: 1; font-size: 0.8rem; }
-        .archive-list { margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px; }
-        .archive-item { display: flex; justify-content: space-between; background: #fff; padding: 10px; margin-bottom: 5px; border-radius: 5px; font-size: 0.9rem; }
+        textarea { width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; box-sizing: border-box; font-family: inherit; font-size: 0.9rem; resize: none; }
+        .btn-del { background: #fee2e2; color: #991b1b; border: none; padding: 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 10px; width: 100%; }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <input type="text" id="matchName" class="match-title" value="Partita 1 ore 11:30" onchange="saveCurrent()">
-        <button onclick="toggleArchive()" style="background: none; font-size: 1.2rem;">📂</button>
+    <div class="header-home">
+        <input type="text" id="main-app-title" class="main-app-title" onchange="saveAppTitle()">
     </div>
+    <button class="btn-new" onclick="initNewMatch()">+ Nuova Partita</button>
+    <div id="match-list"></div>
 
-    <div class="scoreboard">
-        <input type="number" id="scoreGialli" class="team-score" value="0" onchange="manualScore = true; saveCurrent()">
-        <div class="separator">-</div>
-        <input type="number" id="scoreBlu" class="team-score" value="0" onchange="manualScore = true; saveCurrent()">
-    </div>
+    <div id="modal-game">
+        <div class="modal-header">
+            <input type="text" id="game-title" style="border:none; font-weight:bold; font-size:1.1rem; width:70%; background:transparent" onfocus="this.select()" onchange="sync()">
+            <button onclick="closeModal()" style="border:none; background:#eee; padding:8px 15px; border-radius:20px; font-weight:bold">Chiudi</button>
+        </div>
 
-    <div class="team-box gialli">
-        <span class="team-label">Gialli</span>
-        <div id="listGialli"></div>
-        <button class="btn-add" onclick="addPlayer('gialli')">+ aggiungi giocatore</button>
-    </div>
+        <div class="content">
+            <div class="scoreboard">
+                <div style="text-align:center">
+                    <input type="text" id="t-name-a" class="team-name-input" onchange="sync()">
+                    <br><input type="number" id="t-score-a" class="score-val" onchange="manualScore=true; sync()">
+                </div>
+                <div style="font-size:1.5rem; color:#94a3b8">VS</div>
+                <div style="text-align:center">
+                    <input type="text" id="t-name-b" class="team-name-input" onchange="sync()">
+                    <br><input type="number" id="t-score-b" class="score-val" onchange="manualScore=true; sync()">
+                </div>
+            </div>
 
-    <div class="team-box blu">
-        <span class="team-label">Blu</span>
-        <div id="listBlu"></div>
-        <button class="btn-add" onclick="addPlayer('blu')">+ aggiungi giocatore</button>
-    </div>
+            <div class="player-list-box box-team-a">
+                <span class="label-team label-a" id="label-a">Gialli</span>
+                <div id="list-a"></div>
+                <button onclick="addPlayer('a')" style="width:100%; border:1px dashed var(--team1); background:none; padding:10px; margin-top:10px; border-radius:8px; font-weight:bold">+ Aggiungi</button>
+            </div>
 
-    <div class="admin-panel">
-        <button class="btn-action" onclick="newMatch()">NUOVA PARTITA</button>
-        <button class="btn-action" style="background:#c62828" onclick="deleteCurrent()">ELIMINA</button>
-    </div>
+            <div class="player-list-box box-team-b">
+                <span class="label-team label-b" id="label-b">Blu</span>
+                <div id="list-b"></div>
+                <button onclick="addPlayer('b')" style="width:100%; border:1px dashed var(--team2); background:none; padding:10px; margin-top:10px; border-radius:8px; font-weight:bold">+ Aggiungi</button>
+            </div>
 
-    <div id="archiveContainer" class="archive-list" style="display:none">
-        <h4>Partite Salvate</h4>
-        <div id="archiveItems"></div>
+            <div class="player-list-box" style="border:1px solid #e2e8f0">
+                <strong>Note Partita</strong>
+                <textarea id="game-notes" rows="5" maxlength="4000" onchange="sync()"></textarea>
+            </div>
+
+            <button class="btn-new" style="background:#059669; margin-bottom:10px" onclick="closeModal()">SALVA E ESCI</button>
+            <button class="btn-del" onclick="deleteMatch()">Elimina Partita</button>
+        </div>
     </div>
 
 <script>
-    let currentMatch = {
-        name: "Partita 1 ore 11:30",
-        gialli: [],
-        blu: [],
-        scoreG: 0,
-        scoreB: 0
-    };
+    let fullData = JSON.parse(localStorage.getItem('calcetto_v9')) || { appTitle: "⚽ Calcetto Log", matches: {} };
+    let activeId = null;
     let manualScore = false;
 
-    function render() {
-        renderTeam('gialli', 'listGialli');
-        renderTeam('blu', 'listBlu');
-        
-        if (!manualScore) {
-            currentMatch.scoreG = currentMatch.gialli.reduce((a, b) => a + b.goals, 0);
-            currentMatch.scoreB = currentMatch.blu.reduce((a, b) => a + b.goals, 0);
-        }
-        
-        document.getElementById('scoreGialli').value = currentMatch.scoreG;
-        document.getElementById('scoreBlu').value = currentMatch.scoreB;
-        document.getElementById('matchName').value = currentMatch.name;
-        saveToStorage();
+    function save() { localStorage.setItem('calcetto_v9', JSON.stringify(fullData)); renderHome(); }
+    function saveAppTitle() { fullData.appTitle = document.getElementById('main-app-title').value; save(); }
+
+    function renderHome() {
+        document.getElementById('main-app-title').value = fullData.appTitle;
+        const list = document.getElementById('match-list');
+        list.innerHTML = '';
+        Object.keys(fullData.matches).sort((a,b) => b.localeCompare(a)).forEach(id => {
+            const m = fullData.matches[id];
+            list.innerHTML += `<div class="match-card" onclick="openMatch('${id}')"><div class="match-info"><div class="match-main-line"><span class="match-title-text">${m.title}</span><span class="match-timestamp">${m.date || ''}</span></div><div class="match-score-line">${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB}</div></div><div style="color:#64748b">➔</div></div>`;
+        });
     }
 
-    function renderTeam(teamKey, containerId) {
-        const container = document.getElementById(containerId);
-        container.innerHTML = currentMatch[teamKey].map((p, idx) => `
-            <div class="player-row">
-                <span class="player-info">${p.name}</span>
-                <div class="controls">
-                    <button class="btn-minus" onclick="updateGoal('${teamKey}', ${idx}, -1)">-</button>
-                    <span style="min-width:20px; text-align:center">${p.goals}</span>
-                    <button class="btn-plus" onclick="updateGoal('${teamKey}', ${idx}, 1)">+</button>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    function addPlayer(team) {
-        const name = prompt("Nome o Numero maglia:");
-        if (name) {
-            currentMatch[team].push({ name: name, goals: 0 });
-            render();
-        }
-    }
-
-    function updateGoal(team, idx, val) {
-        currentMatch[team][idx].goals = Math.max(0, currentMatch[team][idx].goals + val);
-        manualScore = false;
-        render();
-    }
-
-    function saveToStorage() {
-        const archive = JSON.parse(localStorage.getItem('calcetto_archive') || '{}');
-        archive[currentMatch.name] = currentMatch;
-        localStorage.setItem('calcetto_archive', JSON.stringify(archive));
-    }
-
-    function newMatch() {
-        if(confirm("Vuoi salvare e creare una nuova partita?")) {
-            const lastPlayersG = currentMatch.gialli.map(p => p.name);
-            const lastPlayersB = currentMatch.blu.map(p => p.name);
-            
-            const name = prompt("Nome nuova partita:", "Partita del " + new Date().toLocaleDateString());
-            if(!name) return;
-
-            currentMatch = { name: name, gialli: [], blu: [], scoreG: 0, scoreB: 0 };
-            
-            if(confirm("Vuoi recuperare i giocatori della partita precedente?")) {
-                currentMatch.gialli = lastPlayersG.map(n => ({name: n, goals: 0}));
-                currentMatch.blu = lastPlayersB.map(n => ({name: n, goals: 0}));
+    function initNewMatch() {
+        const title = prompt("Nome della partita:", "Partita");
+        if(!title) return;
+        const now = new Date();
+        const dateStr = now.toLocaleDateString() + " " + now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        const id = 'id_' + now.getTime();
+        const sortedKeys = Object.keys(fullData.matches).sort((a,b) => b.localeCompare(a));
+        let pA = [], pB = [], tA = "Gialli", tB = "Blu";
+        if(sortedKeys.length > 0) {
+            let msg = "Importa da:\n";
+            sortedKeys.slice(0,5).forEach((k,i) => msg += `${i+1}) ${fullData.matches[k].title}\n`);
+            const choice = parseInt(prompt(msg)) - 1;
+            if(!isNaN(choice) && sortedKeys[choice]) {
+                const src = fullData.matches[sortedKeys[choice]];
+                pA = src.playersA.map(p => ({n:p.n, g:0})); pB = src.playersB.map(p => ({n:p.n, g:0}));
+                tA = src.teamA; tB = src.teamB;
             }
-            manualScore = false;
-            render();
         }
+        fullData.matches[id] = { title, date: dateStr, teamA: tA, teamB: tB, scoreA: 0, scoreB: 0, playersA: pA, playersB: pB, notes: "" };
+        save(); openMatch(id);
     }
 
-    function toggleArchive() {
-        const container = document.getElementById('archiveContainer');
-        container.style.display = container.style.display === 'none' ? 'block' : 'none';
-        const archive = JSON.parse(localStorage.getItem('calcetto_archive') || '{}');
-        const items = document.getElementById('archiveItems');
-        items.innerHTML = Object.keys(archive).map(key => `
-            <div class="archive-item">
-                <span onclick="loadMatch('${key}')" style="cursor:pointer; color:blue"><strong>${key}</strong></span>
-                <span>${archive[key].scoreG}-${archive[key].scoreB}</span>
-            </div>
-        `).join('');
+    function openMatch(id) {
+        activeId = id; const m = fullData.matches[id];
+        document.getElementById('game-title').value = m.title;
+        document.getElementById('t-name-a').value = m.teamA; document.getElementById('t-name-b').value = m.teamB;
+        document.getElementById('game-notes').value = m.notes;
+        manualScore = false; renderGame();
+        document.getElementById('modal-game').classList.add('open');
     }
 
-    function loadMatch(key) {
-        const archive = JSON.parse(localStorage.getItem('calcetto_archive') || '{}');
-        currentMatch = archive[key];
-        document.getElementById('archiveContainer').style.display = 'none';
-        render();
-    }
-
-    function deleteCurrent() {
-        if(confirm("Eliminare definitivamente questa partita?")) {
-            const archive = JSON.parse(localStorage.getItem('calcetto_archive') || '{}');
-            delete archive[currentMatch.name];
-            localStorage.setItem('calcetto_archive', JSON.stringify(archive));
-            location.reload();
+    function renderGame() {
+        if(!activeId) return;
+        const m = fullData.matches[activeId];
+        document.getElementById('label-a').innerText = m.teamA; document.getElementById('label-b').innerText = m.teamB;
+        if(!manualScore) {
+            m.scoreA = m.playersA.reduce((a,b) => a + b.g, 0); m.scoreB = m.playersB.reduce((a,b) => a + b.g, 0);
         }
+        document.getElementById('t-score-a').value = m.scoreA; document.getElementById('t-score-b').value = m.scoreB;
+        ['a','b'].forEach(side => {
+            const list = side === 'a' ? m.playersA : m.playersB;
+            document.getElementById('list-'+side).innerHTML = list.map((p, i) => `
+                <div class="player-row"><span>${p.n}</span><div style="display:flex; align-items:center; gap:12px">
+                    <button class="btn-inc" onclick="upG('${side}',${i},-1)">-</button><strong>${p.g}</strong>
+                    <button class="btn-inc btn-plus" onclick="upG('${side}',${i},1)">+</button></div></div>`).join('');
+        });
+        save();
     }
 
-    // Carica l'ultima partita al caricamento
-    const archive = JSON.parse(localStorage.getItem('calcetto_archive') || '{}');
-    const keys = Object.keys(archive);
-    if(keys.length > 0) currentMatch = archive[keys[keys.length-1]];
-    render();
+    function upG(s, i, v) {
+        const pList = s === 'a' ? fullData.matches[activeId].playersA : fullData.matches[activeId].playersB;
+        pList[i].g = Math.max(0, pList[i].g + v); manualScore = false; renderGame();
+    }
 
+    function addPlayer(s) {
+        const n = prompt("Nome:");
+        if(n) { (s==='a'?fullData.matches[activeId].playersA : fullData.matches[activeId].playersB).push({n:n, g:0}); renderGame(); }
+    }
+
+    function sync() {
+        const m = fullData.matches[activeId];
+        m.title = document.getElementById('game-title').value;
+        m.teamA = document.getElementById('t-name-a').value; m.teamB = document.getElementById('t-name-b').value;
+        m.scoreA = parseInt(document.getElementById('t-score-a').value) || 0;
+        m.scoreB = parseInt(document.getElementById('t-score-b').value) || 0;
+        m.notes = document.getElementById('game-notes').value;
+        renderGame();
+    }
+
+    function closeModal() { document.getElementById('modal-game').classList.remove('open'); activeId = null; }
+    function deleteMatch() { if(confirm("Eliminare?")) { delete fullData.matches[activeId]; save(); closeModal(); } }
+
+    renderHome();
 </script>
 </body>
 </html>
